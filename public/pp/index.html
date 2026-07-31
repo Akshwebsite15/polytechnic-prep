@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bihar Polytechnic Hub — Everything a Polytechnic Student Needs</title>
+<meta name="description" content="Bihar Polytechnic Hub: PYQs, results, notices, attendance tracker, CGPA calculator, notes, AI tutor and free student tools for Bihar Engineering University students.">
+<meta name="theme-color" content="#5B5BF7">
+<!--
+  Content-Security-Policy: locks down which origins can supply scripts/styles/
+  frames/connections. Two notes on tradeoffs made here:
+   - 'unsafe-inline' is required for script-src because this app uses inline
+     onclick="..." handlers throughout (a full rewrite to addEventListener-only
+     would be a large refactor). This CSP still blocks loading a *script file*
+     from any origin other than the ones listed, which is the more common
+     injection vector (e.g. a compromised ad or a copy-pasted widget).
+   - frame-src is open (allows any https origin) because "open inside app"
+     for SBTE/govt/education sites needs to embed arbitrary official domains
+     you don't control the list of in advance. connect-src should be tightened
+     to your actual Worker URL once you deploy one (see AI-SETUP.md).
+-->
+<meta http-equiv="Content-Security-Policy" content="
+  default-src 'self';
+  script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net;
+  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+  font-src https://fonts.gstatic.com;
+  img-src 'self' data: https:;
+  connect-src 'self' https:;
+  frame-src https:;
+  object-src 'none';
+  base-uri 'self';
+  form-action 'self';
+  frame-ancestors 'self';
+">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- ============ TOP NAV ============ -->
+<header class="topnav">
+  <div class="container topnav-inner">
+    <a href="#home" data-page-link="home" class="brand"><span class="brand-mark">PH</span> Bihar Polytechnic Hub</a>
+    <nav class="nav-links">
+      <a href="#beu" data-page-link="beu">SBTE</a>
+      <a href="#dashboard" data-page-link="dashboard">Dashboard</a>
+      <a href="#polytechnic" data-page-link="polytechnic">Resources</a>
+      <a href="#professors" data-page-link="professors">Professors</a>
+      <a href="#qa" data-page-link="qa">Q&amp;A</a>
+      <a href="#jobs" data-page-link="jobs">Jobs</a>
+      <a href="#tools" data-page-link="tools">Tools</a>
+      <a href="#games" data-page-link="games">Games</a>
+      <a href="#blog" data-page-link="blog">Blog</a>
+      <a href="#help" data-page-link="help">Help</a>
+    </nav>
+    <div class="nav-search">
+      <span>🔎</span>
+      <input type="text" class="global-search" placeholder="Search anything...">
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" id="notifBellBtn" title="Notifications" style="position:relative;">🔔<span id="notifDot" style="display:none; position:absolute; top:4px; right:4px; width:8px; height:8px; background:var(--danger); border-radius:50%;"></span></button>
+      <button class="icon-btn theme-toggle" title="Toggle theme"><span class="theme-icon">🌙</span></button>
+      <button class="icon-btn hamburger" id="hamburgerBtn" title="Menu">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MOBILE DRAWER ============ -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<aside class="drawer" id="drawer">
+  <div class="flex justify-between items-center mt-8">
+    <span class="brand">Bihar Polytechnic Hub</span>
+  </div>
+  <nav class="mt-16">
+    <a href="#home" data-page-link="home">🏠 Home</a>
+    <a href="#dashboard" data-page-link="dashboard">📊 Dashboard</a>
+    <a href="#polytechnic" data-page-link="polytechnic">📚 Resource Hub</a>
+    <a href="#beu" data-page-link="beu">SBTE Section</a>
+    <a href="#polytechnic" data-page-link="polytechnic">Study Resources</a>
+    <a href="#professors" data-page-link="professors">Rate My Professor</a>
+    <a href="#qa" data-page-link="qa">Question &amp; Answer Board</a>
+    <a href="#quiz" data-page-link="quiz">🧠 Daily Quiz</a>
+    <a href="#aptitude" data-page-link="aptitude">🔢 Daily Aptitude</a>
+    <a href="#coding-challenge" data-page-link="coding-challenge">💻 Coding Challenge</a>
+    <a href="#word-of-day" data-page-link="word-of-day">📖 Word of the Day</a>
+    <a href="#study-planner" data-page-link="study-planner">🗓️ AI Study Planner</a>
+    <a href="#forum" data-page-link="forum">💬 Discussion Forum</a>
+    <a href="#uploads" data-page-link="uploads">⬆️ Community Uploads</a>
+    <a href="#student-life" data-page-link="student-life">🏠 Student Life &amp; Living</a>
+    <a href="#placement-hub" data-page-link="placement-hub">🎯 Placement Hub</a>
+    <a href="#mock-test" data-page-link="mock-test">📝 Mock Test</a>
+    <a href="#ai-interview" data-page-link="ai-interview">🎤 AI Mock Interview</a>
+    <a href="#resume-checker" data-page-link="resume-checker">📄 Resume Checker</a>
+    <a href="#internships" data-page-link="internships">💼 Internships &amp; Opportunities</a>
+    <a href="#profile" data-page-link="profile">🧑‍🎓 My Profile</a>
+    <a href="#jobs" data-page-link="jobs">Government Jobs</a>
+    <a href="#edu" data-page-link="edu">Educational Websites</a>
+    <a href="#connect" data-page-link="connect">Connect With Us</a>
+    <a href="#help" data-page-link="help">Student Help</a>
+    <a href="#tools" data-page-link="tools">Free Student Tools</a>
+    <a href="#games" data-page-link="games">Mini Games</a>
+    <a href="#blog" data-page-link="blog">Blog</a>
+    <a href="#reviews" data-page-link="reviews">Reviews & Suggestions</a>
+    <a href="#about" data-page-link="about">About App</a>
+    <a href="#donate" data-page-link="donate">Donate</a>
+    <a href="#premium" data-page-link="premium">Premium</a>
+    <a href="#privacy" data-page-link="privacy">Privacy Policy</a>
+    <a href="#disclaimer" data-page-link="disclaimer">Disclaimer</a>
+    <a href="#flats" data-page-link="flats">🏠 Flat & Room Search</a>
+    <a href="#parttime" data-page-link="parttime">💼 Part-Time Jobs & Tuition</a>
+    <a href="#mess" data-page-link="mess">🍽️ Mess Management</a>
+    <a href="#services" data-page-link="services">👨‍🍳 Maid & Catering</a>
+    <a href="#expenses" data-page-link="expenses">💰 Expense Tracker</a>
+    <a href="#budget" data-page-link="budget">📊 Budget Analytics</a>
+    <a href="#nearby" data-page-link="nearby">📍 Nearby Places</a>
+  </nav>
+
+</aside>
+
+<main id="mainContent">
+
+  <!-- ============ HOME (hub / overview page) ============ -->
+  <section class="page-section active" id="home">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow">● Built for Bihar Polytechnic students, by students</span>
+          <h1>Welcome to <span>Bihar Polytechnic Hub</span></h1>
+          <p class="subtitle">Everything a Polytechnic Student Needs in One Place — PYQs, results, notices, attendance, CGPA, notes and an AI tutor, all free.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ QUICK LINKS (compact icon shortcuts) ============ -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Fast access</span>
+          <h2>Quick Links</h2>
+          <p>Jump straight to what you need most.</p>
+        </div>
+
+        <div class="qlinks-group">
+          <div class="qlinks-grid">
+            <a href="#polytechnic" class="qlink" data-poly-anchor="pyq"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">📚</span><span>PYQs</span></a>
+            <a href="#polytechnic" class="qlink" data-poly-anchor="notes"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">📝</span><span>Notes</span></a>
+            <a href="#attendance" data-page-link="attendance" class="qlink"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">✅</span><span>Attendance</span></a>
+            <a href="#cgpa" data-page-link="cgpa" class="qlink"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">🎯</span><span>CGPA</span></a>
+            <button type="button" class="qlink" id="qlinkAIBtn" style="background:none; border:none; font-family:inherit;"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">🤖</span><span>AI Doubts</span></button>
+            <a href="#dashboard" data-page-link="dashboard" class="qlink"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">📊</span><span>Dashboard</span></a>
+            <a href="#quiz" data-page-link="quiz" class="qlink"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">🧠</span><span>Daily Quiz</span></a>
+            <a href="#professors" data-page-link="professors" class="qlink"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">⭐</span><span>Rate Professor</span></a>
+            <a href="#jobs" data-page-link="jobs" class="qlink"><span class="qlink-icon" style="background:var(--primary-dim); color:var(--primary);">💼</span><span>Govt Jobs</span></a>
+            <button type="button" class="qlink" id="qlinkMoreBtn" style="background:none; border:none; font-family:inherit;"><span class="qlink-icon" style="background:var(--surface-2); color:var(--text-dim);">➕</span><span>More</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ POLYTECHNIC AI MENTOR (daily content promo) ============ -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="card" style="background:linear-gradient(135deg, var(--primary), #2f6fed); border:none; color:#fff;">
+          <div class="flex justify-between items-center" style="flex-wrap:wrap; gap:16px;">
+            <div>
+              <span class="eyebrow" style="color:#fff; opacity:.85;">Follow along</span>
+              <h2 style="color:#fff; margin:6px 0 4px;" id="mentorName"></h2>
+              <p style="color:#fff; opacity:.9;" id="mentorTagline"></p>
+            </div>
+            <a id="mentorFollowBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn" style="background:#fff; color:var(--primary); white-space:nowrap;">Follow →</a>
+          </div>
+          <div class="grid grid-4 mt-16" id="mentorContentGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EXPLORE SECTIONS (hub cards) ============ -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Start here</span>
+          <h2>Explore Bihar Polytechnic Hub</h2>
+          <p>Tap a section to open it as its own page.</p>
+        </div>
+        <div class="hub-grid">
+          <div class="hub-card" data-page-link="beu">
+            <div class="card-icon">📚</div>
+            <h3>SBTE Section</h3>
+            <p>PYQs, results, notices, attendance tracker, CGPA calculator and timetable.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="polytechnic">
+            <div class="card-icon">📘</div>
+            <h3>Study Resources</h3>
+            <p>Syllabus, notes, lab manuals, practical files and recommended books — student-uploaded.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="professors">
+            <div class="card-icon">⭐</div>
+            <h3>Rate My Professor</h3>
+            <p>Browse and rate professors across all 46 SBTE polytechnics.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="qa">
+            <div class="card-icon">❓</div>
+            <h3>Question &amp; Answer Board</h3>
+            <p>Subject-wise practice questions — answer and discuss.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="dashboard">
+            <div class="card-icon">📊</div>
+            <h3>Student Dashboard</h3>
+            <p>Your progress overview, tasks and streak in one place.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="quiz">
+            <div class="card-icon">🧠</div>
+            <h3>Daily Quiz</h3>
+            <p>5 new questions every day — earn XP, coins, and streaks.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="placement-hub">
+            <div class="card-icon">🎯</div>
+            <h3>Placement Hub</h3>
+            <p>Mock tests, AI interviews, resume checker, internships.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+          <div class="hub-card" data-page-link="jobs">
+            <div class="card-icon">🏛️</div>
+            <h3>Government Jobs</h3>
+            <p>Major recruitment boards for engineering graduates.</p>
+            <span class="hub-card-cta">Open →</span>
+          </div>
+        </div>
+        <div class="text-center mt-16">
+          <button type="button" class="btn btn-ghost" id="viewAllFeaturesBtn">View All Features →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESOURCE HUB (student-contributed notes/PYQs/syllabus) ============ -->
+    <section class="section" style="background:var(--surface-2);">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Contributed by students</span>
+          <h2>📚 Resource Hub</h2>
+          <p>Notes, PYQs, syllabus, practicals and more — uploaded directly by students, live instantly.</p>
+        </div>
+        <div class="grid grid-4" id="polyHomeCardsGrid">
+          <a class="hub-card" data-poly-anchor="notes"><div class="card-icon">📝</div><h3>Notes</h3><p>Branch &amp; semester-wise notes.</p><span class="hub-card-cta">Open →</span></a>
+          <a class="hub-card" data-poly-anchor="pyq"><div class="card-icon">📚</div><h3>Previous Year Papers</h3><p>PYQs by branch and semester.</p><span class="hub-card-cta">Open →</span></a>
+          <a class="hub-card" data-poly-anchor="syllabus"><div class="card-icon">📋</div><h3>Semester-wise Syllabus</h3><p>Full syllabus, semester by semester.</p><span class="hub-card-cta">Open →</span></a>
+          <a class="hub-card" data-page-link="placement-hub"><div class="card-icon">🎯</div><h3>Placement Prep</h3><p>Interview &amp; aptitude prep.</p><span class="hub-card-cta">Open →</span></a>
+        </div>
+        <div class="text-center mt-16">
+          <a href="#polytechnic" data-page-link="polytechnic" class="btn btn-primary">Explore Resource Hub →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TELEGRAM CHANNEL PROMO ============ -->
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="card" style="background:linear-gradient(135deg, #229ED9, #0088cc); border:none; color:#fff; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+          <div>
+            <h3 style="color:#fff; margin:0 0 4px;">✈️ Notes, PYQs, attendance and many more — in one place</h3>
+            <p style="color:#fff; opacity:.9; margin:0;">Share your notes and PYQs on our Telegram channel — the best ones get added straight to the website for everyone.</p>
+          </div>
+          <a href="https://t.me/polytechnic_prep" target="_blank" rel="noopener noreferrer" class="btn" style="background:#fff; color:#0088cc; white-space:nowrap;">Join Telegram →</a>
+        </div>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- ============ SBTE SECTION ============ -->
+  <section class="section page-section" id="beu">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Core</span>
+        <h2>SBTE Section</h2>
+        <p>Previous year questions, results, notices, attendance and your daily academic tools.</p>
+      </div>
+
+      <!-- PYQ Browser -->
+      <div class="card" style="margin-bottom:16px;">
+        <div class="flex items-center gap-12"><div class="card-icon">📚</div><h3>Previous Year Questions</h3></div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Branch</label><select id="pyqBranch"></select></div>
+          <div><label>Semester</label><select id="pyqSem"></select></div>
+          <div><label>Subject</label><select id="pyqSubject"></select></div>
+        </div>
+        <div id="pyqResults" class="grid mt-16"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-icon">📊</div>
+          <h3>SBTE Results</h3>
+          <p>Check semester results directly on the official SBTE result portal.</p>
+          <div class="card-link-row">
+            <button class="btn btn-primary btn-sm" onclick="openEmbed('https://sbte.bihar.gov.in/','SBTE Bihar Results')">Open Results</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-icon">📢</div>
+          <h3>SBTE Notice</h3>
+          <p>Latest official notices, circulars and exam updates from SBTE.</p>
+          <div class="card-link-row">
+            <button class="btn btn-primary btn-sm" onclick="openEmbed('https://sbte.bihar.gov.in/','SBTE Bihar Notices')">Open Notices</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attendance Tracker -->
+      <div class="card mt-16" id="attendance">
+        <div class="flex items-center gap-12">
+          <div class="card-icon" style="background:linear-gradient(135deg,var(--primary),var(--accent)); color:#fff; font-weight:700;">%</div>
+          <div>
+            <h3>Daily Attendance Tracker</h3>
+            <p class="muted" style="font-size:.8rem; margin-top:2px;">Track your attendance privately — saved only on this device.</p>
+          </div>
+        </div>
+
+        <div class="pill-row mt-16" id="attCourseToggle">
+          <button class="pill active" data-course="btech">🎓 BTech</button>
+          <button class="pill" data-course="polytechnic">Polytechnic</button>
+        </div>
+
+        <div class="flex gap-8 mt-16" style="flex-wrap:wrap; align-items:center;">
+          <input type="text" id="attNewSubject" placeholder="Add subject e.g. Physics" style="flex:1; min-width:180px;">
+          <button class="btn btn-primary btn-sm" id="attAddSubjectBtn">+ Add</button>
+          <div class="flex items-center gap-8">
+            <label style="margin:0; white-space:nowrap;">Cutoff %</label>
+            <input type="number" id="attCutoff" value="75" min="0" max="100" style="width:72px;">
+          </div>
+        </div>
+
+        <div id="attSubjectList" class="mt-16" style="display:flex; flex-direction:column; gap:12px;"></div>
+        <p class="muted mt-16" style="font-size:.72rem">Saved only on this device (localStorage) — nothing is uploaded.</p>
+      </div>
+
+      <!-- CGPA Calculator -->
+      <div class="card mt-16" id="cgpa">
+        <div class="flex items-center gap-12"><div class="card-icon">🎯</div><h3>SGPA / CGPA Calculator</h3></div>
+        <div class="field mt-8"><label>Label this semester</label><input type="text" id="cgpaSemLabel" placeholder="e.g. Semester 3"></div>
+        <div id="cgpaRows" class="mt-8"></div>
+        <div class="flex gap-8 mt-8">
+          <button class="btn btn-ghost btn-sm" id="cgpaAddRow">+ Add subject</button>
+          <button class="btn btn-primary btn-sm" id="cgpaCalcBtn">Calculate SGPA & Save</button>
+        </div>
+        <div class="stat-grid mt-16">
+          <div class="stat-box"><div class="num" id="sgpaResult">—</div><div class="lbl">This semester SGPA</div></div>
+          <div class="stat-box"><div class="num" id="cgpaOverall">—</div><div class="lbl">Overall CGPA (saved)</div></div>
+        </div>
+        <table class="mt-16"><thead><tr><th>Semester</th><th>SGPA</th><th>Credits</th></tr></thead><tbody id="cgpaHistory"></tbody></table>
+        <button class="btn btn-ghost btn-sm mt-8" id="cgpaClearBtn">Clear saved history</button>
+      </div>
+
+      <!-- Timetable -->
+      <div class="card mt-16" id="timetable">
+        <div class="flex items-center gap-12"><div class="card-icon">🗓️</div><h3>Today's Time Table</h3></div>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Day</label><select id="ttDay"></select></div>
+          <div><label>Time</label><input type="text" id="ttTime" placeholder="e.g. 09:00"></div>
+        </div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Subject</label><input type="text" id="ttSubject"></div>
+          <div><label>Faculty</label><input type="text" id="ttFaculty"></div>
+          <div><label>Room No.</label><input type="text" id="ttRoom"></div>
+        </div>
+        <div class="flex gap-8 mt-8">
+          <button class="btn btn-primary btn-sm" id="ttAddBtn">+ Add class</button>
+          <button class="btn btn-ghost btn-sm" id="ttReminderBtn">🔔 Enable Reminders</button>
+        </div>
+        <table class="mt-16"><thead><tr><th>Time</th><th>Subject</th><th>Faculty</th><th>Room</th><th></th></tr></thead><tbody id="ttTableBody"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESOURCES ============ -->
+  <section class="section page-section" id="resources" style="background:var(--surface-2)">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Library</span>
+        <h2>Study Resources</h2>
+        <p>Syllabus and PYQs are curated by the admin team. Notes, lab manuals and books are organized for quick access.</p>
+      </div>
+
+      <div class="card">
+        <div class="flex items-center gap-12"><div class="card-icon">📘</div><h3>Syllabus</h3></div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Branch</label><select id="syllabusBranch"></select></div>
+          <div><label>Semester</label><select id="syllabusSem"></select></div>
+          <div><label>Subject</label><select id="syllabusSubject"></select></div>
+        </div>
+        <div id="syllabusResults" class="grid mt-16"></div>
+      </div>
+
+      <div class="grid grid-4 mt-16" id="resources-notes">
+        <div class="card" data-resource-open="notes" data-resource-title="Notes" style="cursor:pointer">
+          <div class="card-icon">📝</div><h3>Notes</h3>
+          <p>Curated notes, subject-wise. Admin approved before publishing.</p>
+          <div class="tags"><span class="tag">Branch-wise</span><span class="tag">Sem-wise</span></div>
+        </div>
+        <div class="card" data-resource-open="lab" data-resource-title="Lab Manual" style="cursor:pointer">
+          <div class="card-icon">🧪</div><h3>Lab Manual</h3>
+          <p>Semester-wise lab manuals for practicals.</p>
+        </div>
+        <div class="card" data-resource-open="practical" data-resource-title="Practical Files" style="cursor:pointer">
+          <div class="card-icon">🗂️</div><h3>Practical Files</h3>
+          <p>Sample practical files organized by semester.</p>
+        </div>
+        <div class="card" data-resource-open="books" data-resource-title="Important Books" style="cursor:pointer">
+          <div class="card-icon">📖</div><h3>Important Books</h3>
+          <p>Subject-wise recommended reference books.</p>
+        </div>
+      </div>
+      <p class="muted mt-16" style="font-size:.8rem">All uploads here are managed by the Bihar Polytechnic Hub admin team — this platform does not accept public/student uploads.</p>
+    </div>
+  </section>
+
+  <!-- ============ RATE MY PROFESSOR ============ -->
+  <section class="section page-section" id="professors" style="background:var(--surface-2)">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Community-driven</span>
+        <h2>Rate My College Professor</h2>
+        <p>Browse professors across all 46 SBTE-affiliated polytechnics, rated on teaching style, viva behaviour, approachability, doubt-clearing and punctuality.</p>
+      </div>
+      <div class="card" style="margin-bottom:16px;">
+        <p class="muted" id="profBackendNote" style="font-size:.82rem;">📌 Professors and ratings here are added entirely by students — nothing is pre-filled. Rate the teaching experience, not the person: no personal attacks, harassment or defamatory comments. Right now ratings are saved on your own device/browser only (not yet shared across everyone's devices).</p>
+      </div>
+      <div class="form-row cols-3">
+        <div><label>College</label><select id="profCollege"></select></div>
+        <div><label>Department</label><select id="profDept"></select></div>
+        <div><label>Search by name</label><input type="text" id="profSearch" placeholder="Professor name…"></div>
+      </div>
+      <div class="flex justify-between items-center mt-16">
+        <p class="muted" id="profCount" style="font-size:.82rem;"></p>
+        <button class="btn btn-primary btn-sm" id="addProfBtn">+ Add a Professor</button>
+      </div>
+      <div id="profList" class="grid mt-16"></div>
+    </div>
+  </section>
+
+  <!-- ============ QUESTION & ANSWER BOARD ============ -->
+  <section class="section page-section" id="qa">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Practice together</span>
+        <h2>Question &amp; Answer Board</h2>
+        <p>Subject-wise questions posted by the Bihar Polytechnic Hub team — answer them, discuss, and learn from other students' answers.</p>
+      </div>
+      <div class="card mb-16">
+        <p class="muted" id="qaBackendNote" style="font-size:.82rem;">📌 Questions and answers here are saved on your own device/browser only for now (not yet shared across everyone's devices).</p>
+      </div>
+      <div class="form-row cols-3">
+        <div><label>Branch</label><select id="qaBranch"></select></div>
+        <div><label>Semester</label><select id="qaSem"></select></div>
+        <div><label>Subject</label><select id="qaSubject"></select></div>
+      </div>
+      <div class="flex justify-between items-center mt-16">
+        <p class="muted" id="qaCount" style="font-size:.82rem;"></p>
+        <button class="btn btn-primary btn-sm" id="askQuestionBtn">+ Post a Question</button>
+      </div>
+      <div id="qaList" class="grid mt-16"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT DASHBOARD ============ -->
+  <section class="section page-section" id="dashboard">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Your space</span>
+        <h2 id="dashWelcome">Welcome! 👋</h2>
+        <p>Set your name and branch once — the rest of Bihar Polytechnic Hub remembers it.</p>
+      </div>
+      <div class="form-row cols-3">
+        <div><label>Your name</label><input type="text" id="dashName" placeholder="e.g. Rohit Kumar"></div>
+        <div><label>Branch</label><select id="dashBranch"></select></div>
+        <div><label>Semester</label><select id="dashSem"></select></div>
+      </div>
+
+      <div class="quiz-stats-bar mt-24" id="dashGameBar"></div>
+      <button class="btn btn-accent btn-block mt-16" id="dashContinueBtn" style="display:none;"></button>
+
+      <h3 class="mt-24" style="font-size:1rem;">Progress overview</h3>
+      <div class="grid grid-4 mt-16" id="dashProgressGrid"></div>
+
+      <div class="grid grid-2 mt-24" style="gap:16px;">
+        <div class="card">
+          <h3 style="font-size:.95rem;">Today's Tasks</h3>
+          <div id="dashTasksList" class="mt-8"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:.95rem;">Upcoming Exams</h3>
+          <div id="dashExamsList" class="mt-8"></div>
+          <div class="form-row cols-2 mt-16">
+            <input type="text" id="dashExamName" placeholder="Exam name">
+            <input type="date" id="dashExamDate">
+          </div>
+          <button class="btn btn-ghost btn-sm mt-8" id="dashAddExamBtn">+ Add Exam</button>
+        </div>
+      </div>
+
+      <div class="card mt-24">
+        <h3 style="font-size:.95rem;">Recent Activity</h3>
+        <div id="dashActivityList" class="mt-8"></div>
+      </div>
+
+      <h3 class="mt-24" style="font-size:1rem;">Quick access</h3>
+      <div class="grid grid-4 mt-16">
+        <a class="hub-card" data-page-link="quiz">
+          <div class="card-icon">🧠</div><h3>Daily Quiz</h3>
+          <p>5 new questions today.</p>
+          <span class="hub-card-cta">Play now →</span>
+        </a>
+        <a class="hub-card" data-page-link="aptitude">
+          <div class="card-icon">🔢</div><h3>Daily Aptitude</h3>
+          <p>One question a day.</p>
+          <span class="hub-card-cta">Attempt →</span>
+        </a>
+        <a class="hub-card" data-page-link="coding-challenge">
+          <div class="card-icon">💻</div><h3>Coding Challenge</h3>
+          <p>One problem a day.</p>
+          <span class="hub-card-cta">Solve →</span>
+        </a>
+        <a class="hub-card" data-page-link="profile">
+          <div class="card-icon">🧑‍🎓</div><h3>Your Profile</h3>
+          <p>XP, coins, streak, rank.</p>
+          <span class="hub-card-cta">View →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DAILY QUIZ ============ -->
+  <section class="section page-section" id="quiz">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Play daily</span>
+        <h2>Daily Quiz</h2>
+        <p>5 new questions every day — same for everyone, resets at midnight. Earn XP and coins, build your streak.</p>
+      </div>
+      <div class="quiz-stats-bar" id="quizStatsBar"></div>
+      <div id="quizContainer" class="mt-16"></div>
+      <h3 class="mt-24" style="font-size:1rem;">Leaderboard</h3>
+      <p class="muted" style="font-size:.78rem;">Set your name on the <a href="#dashboard" data-page-link="dashboard">Dashboard</a> to appear here.</p>
+      <div class="form-row" style="max-width:220px;">
+        <label>Filter by branch</label>
+        <select id="leaderboardBranchFilter"><option value="">All branches</option></select>
+      </div>
+      <div id="quizLeaderboard" class="mt-8"></div>
+    </div>
+  </section>
+
+  <!-- ============ DAILY APTITUDE ============ -->
+  <section class="section page-section" id="aptitude">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Sharpen up daily</span>
+        <h2>Daily Aptitude</h2>
+        <p>One placement-style question a day — Quant, Reasoning, English, Data Interpretation or Logical Reasoning.</p>
+      </div>
+      <div id="aptitudeContainer"></div>
+    </div>
+  </section>
+
+  <!-- ============ WORD OF THE DAY ============ -->
+  <section class="section page-section" id="word-of-day">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Build your vocabulary</span>
+        <h2>Word of the Day</h2>
+        <p>A useful word for interviews and everyday English — meaning, Hindi meaning, pronunciation and example.</p>
+      </div>
+      <div id="wordContainer"></div>
+    </div>
+  </section>
+
+  <!-- ============ DAILY CODING CHALLENGE ============ -->
+  <section class="section page-section" id="coding-challenge">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Code daily</span>
+        <h2>Daily Coding Challenge</h2>
+        <p>One problem a day in C, C++, Java or Python. Runs on a free public code-execution service — write your solution and hit Run &amp; Submit.</p>
+      </div>
+      <div id="codingContainer"></div>
+    </div>
+  </section>
+
+  <!-- ============ AI STUDY PLANNER ============ -->
+  <section class="section page-section" id="study-planner">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Plan smarter</span>
+        <h2>AI Study Planner</h2>
+        <p>Tell it your subjects, exam date and available hours — it generates a daily, weekly and revision plan.</p>
+      </div>
+      <div class="form-row cols-2">
+        <div><label>Branch</label><select id="spBranch"></select></div>
+        <div><label>Semester</label><select id="spSem"></select></div>
+      </div>
+      <div class="form-row mt-8">
+        <label>Subjects to prepare</label>
+        <div id="spSubjects"></div>
+      </div>
+      <div class="form-row cols-2 mt-8">
+        <div><label>Exam date</label><input type="date" id="spExamDate"></div>
+        <div><label>Study hours/day</label><input type="number" id="spHours" min="1" max="12" value="2"></div>
+      </div>
+      <button class="btn btn-primary btn-block mt-16" id="spGenerateBtn">Generate My Plan</button>
+      <div id="spOutput"></div>
+    </div>
+  </section>
+
+  <!-- ============ DISCUSSION FORUM ============ -->
+  <section class="section page-section" id="forum">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Talk it out</span>
+        <h2>Student Community</h2>
+        <p>Ask doubts, share resources, discuss anything — text only for now (no image uploads yet).</p>
+      </div>
+      <div class="flex justify-between items-center gap-8" style="flex-wrap:wrap;">
+        <input type="text" id="forumSearch" placeholder="Search discussions..." style="flex:1; min-width:200px;">
+        <button class="btn btn-primary btn-sm" id="forumNewPostBtn">+ New Post</button>
+      </div>
+      <div id="forumList" class="mt-16"></div>
+    </div>
+  </section>
+
+  <!-- ============ MOCK TEST ============ -->
+  <section class="section page-section" id="mock-test">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Timed practice</span>
+        <h2>Mock Test</h2>
+        <p>15 questions, 15 minutes — GATE pattern (technical only) or Placement pattern (technical + aptitude mix).</p>
+      </div>
+      <div id="mockSetup">
+        <div class="form-row">
+          <label>Pattern</label>
+          <select id="mockPattern">
+            <option value="gate">GATE Pattern</option>
+            <option value="placement">Placement Pattern</option>
+          </select>
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="mockStartBtn">Start Test</button>
+      </div>
+      <div id="mockBody" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ============ AI MOCK INTERVIEW ============ -->
+  <section class="section page-section" id="ai-interview">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Practice interviews</span>
+        <h2>AI Mock Interview</h2>
+        <p>Answer by text or voice — get written feedback after each answer. No fake confidence/communication scores; just honest, specific feedback on what you said.</p>
+      </div>
+      <div id="interviewSetup">
+        <div class="form-row cols-2">
+          <div><label>Round</label><select id="interviewRound"><option value="HR">HR Round</option><option value="Technical">Technical Round</option></select></div>
+          <div><label>Target role</label><input type="text" id="interviewRole" placeholder="e.g. Software Engineer"></div>
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="interviewStartBtn">Start Interview</button>
+      </div>
+      <div id="interviewBody" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESUME CHECKER ============ -->
+  <section class="section page-section" id="resume-checker">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Self-review</span>
+        <h2>Resume Keyword Checker</h2>
+        <p>Paste your resume text (and optionally a job description) — get a formatting checklist and keyword-match check. Not a real ATS score (no vendor gives outside access to their actual scoring logic), just an honest heuristic self-review tool.</p>
+      </div>
+      <div class="form-row">
+        <label>Your resume text</label>
+        <textarea id="resumeText" rows="8" placeholder="Paste your resume content here..."></textarea>
+      </div>
+      <div class="form-row mt-8">
+        <label>Job description (optional, for keyword match)</label>
+        <textarea id="resumeJD" rows="5" placeholder="Paste the job description here..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block mt-16" id="resumeCheckBtn">Check My Resume</button>
+      <div id="resumeCheckOutput"></div>
+    </div>
+  </section>
+
+  <!-- ============ INTERNSHIP & OPPORTUNITIES PORTAL ============ -->
+  <section class="section page-section" id="internships">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Find opportunities</span>
+        <h2>Internships &amp; Opportunities</h2>
+        <p>Real platforms for internships, hackathons, scholarships, remote jobs and campus drives.</p>
+      </div>
+      <div id="internshipsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ PLACEMENT HUB ============ -->
+  <section class="section page-section" id="placement-hub">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Get placement-ready</span>
+        <h2>Placement Hub</h2>
+        <p>Everything for placement prep, in one place.</p>
+      </div>
+      <div class="grid grid-4 mt-16">
+        <a class="hub-card" data-page-link="mock-test"><div class="card-icon">📝</div><h3>Mock Tests</h3><p>GATE &amp; Placement pattern, timed.</p><span class="hub-card-cta">Start →</span></a>
+        <a class="hub-card" data-page-link="ai-interview"><div class="card-icon">🎤</div><h3>AI Mock Interview</h3><p>HR &amp; Technical rounds with feedback.</p><span class="hub-card-cta">Practice →</span></a>
+        <a class="hub-card" data-page-link="resume-checker"><div class="card-icon">📄</div><h3>Resume Checker</h3><p>Keyword match &amp; formatting review.</p><span class="hub-card-cta">Check →</span></a>
+        <a class="hub-card" data-page-link="forum"><div class="card-icon">💬</div><h3>Interview Experiences</h3><p>Company-wise questions via the Discussion Forum — tag your post with the company name.</p><span class="hub-card-cta">Discuss →</span></a>
+        <a class="hub-card" data-page-link="internships"><div class="card-icon">💼</div><h3>Internships &amp; Drives</h3><p>Internships, hackathons, scholarships.</p><span class="hub-card-cta">Explore →</span></a>
+        <a class="hub-card" data-page-link="quiz"><div class="card-icon">🧠</div><h3>Daily Quiz</h3><p>Core CS fundamentals practice.</p><span class="hub-card-cta">Play →</span></a>
+        <a class="hub-card" data-page-link="aptitude"><div class="card-icon">🔢</div><h3>Daily Aptitude</h3><p>Quant, Reasoning, DI practice.</p><span class="hub-card-cta">Attempt →</span></a>
+        <a class="hub-card" data-page-link="coding-challenge"><div class="card-icon">💻</div><h3>Coding Challenges</h3><p>DSA practice with real code execution.</p><span class="hub-card-cta">Solve →</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE HUB ============ -->
+  <section class="section page-section" id="student-life">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Life outside class</span>
+        <h2>Student Life &amp; Living</h2>
+        <p>Rooms, food, part-time work and money — everything you deal with while studying away from home.</p>
+      </div>
+      <div class="grid grid-4 mt-16">
+        <a class="hub-card" data-page-link="flats"><div class="card-icon">🏠</div><h3>Flat &amp; Room Search</h3><p>Rooms, PGs and flats posted by students.</p><span class="hub-card-cta">Browse →</span></a>
+        <a class="hub-card" data-page-link="parttime"><div class="card-icon">💼</div><h3>Part-Time Jobs &amp; Tuition</h3><p>Earn while you study.</p><span class="hub-card-cta">Find work →</span></a>
+        <a class="hub-card" data-page-link="mess"><div class="card-icon">🍽️</div><h3>Mess Management</h3><p>Find a mess, track meals &amp; bills.</p><span class="hub-card-cta">Manage →</span></a>
+        <a class="hub-card" data-page-link="services"><div class="card-icon">👨‍🍳</div><h3>Maid &amp; Catering</h3><p>Cooks, maids, laundry, catering.</p><span class="hub-card-cta">Explore →</span></a>
+        <a class="hub-card" data-page-link="expenses"><div class="card-icon">💰</div><h3>Expense Tracker</h3><p>Log spending, set a budget.</p><span class="hub-card-cta">Track →</span></a>
+        <a class="hub-card" data-page-link="budget"><div class="card-icon">📊</div><h3>Budget Analytics</h3><p>Trends, categories, projections.</p><span class="hub-card-cta">Analyse →</span></a>
+        <a class="hub-card" data-page-link="nearby"><div class="card-icon">📍</div><h3>Nearby Places</h3><p>PGs, ATMs, hospitals around you.</p><span class="hub-card-cta">Search →</span></a>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ============ STUDENT UPLOADS (community contributions) ============ -->
+  <section class="section page-section" id="uploads">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Give back</span>
+        <h2>Community Uploads</h2>
+        <p>Share a link to your notes, project, book or PYQ — an admin reviews it before it goes public. Earn 50 XP and 10 coins for contributing.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:.95rem;">Submit something</h3>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Type</label><select id="upType">
+            <option>Notes</option><option>Assignment</option><option>Project</option>
+            <option>Book</option><option>PYQ</option><option>Lab File</option><option>Roadmap</option>
+          </select></div>
+          <div><label>Title</label><input type="text" id="upTitle" placeholder="e.g. DBMS Unit 3 Notes"></div>
+        </div>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Branch</label><select id="upBranch"></select></div>
+          <div><label>Semester</label><select id="upSem"></select></div>
+        </div>
+        <div class="form-row mt-8">
+          <label>Upload from device (PDF, image, doc — max 25 MB)</label>
+          <input type="file" id="upFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip,image/*">
+          <p class="muted mt-8" style="font-size:.72rem;">Pick a file straight from your phone/laptop — it uploads to the shared cloud and every student can open it.</p>
+        </div>
+        <div class="form-row mt-8">
+          <label>Or paste a link (Google Drive, GitHub, etc.) — optional if you uploaded a file</label>
+          <input type="text" id="upLink" placeholder="https://drive.google.com/...">
+        </div>
+        <div class="form-row mt-8">
+          <label>Description (optional)</label>
+          <textarea id="upDesc" rows="2" placeholder="What's in it?"></textarea>
+        </div>
+        <p class="muted mt-8" style="font-size:.75rem;">Uploaded files go live after admin review. If pasting a link, make sure it's set to "Anyone with the link can view".</p>
+
+        <button class="btn btn-primary btn-block mt-16" id="uploadSubmitBtn">Submit for Review</button>
+      </div>
+
+      <div id="uploadsAdminQueue" class="mt-24">
+        <h3 style="font-size:1rem;">🔐 Admin Review Queue</h3>
+        <div id="uploadsQueueList" class="mt-8"></div>
+      </div>
+
+      <h3 class="mt-24" style="font-size:1rem;">Approved Community Uploads</h3>
+      <div id="uploadsApprovedList" class="mt-16"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: FLAT & ROOM SEARCH ============ -->
+  <section class="section page-section" id="flats">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Student life</span>
+        <h2>🏠 Flat & Room Search</h2>
+        <p>Rooms, PGs and flats shared by students — posted here, visible to everyone instantly.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:.95rem;">Post a room / flat</h3>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Title</label><input type="text" id="flattitle" placeholder="e.g. Single room near polytechnic gate"></div>
+          <div><label>Type</label><select id="flattype"><option>Single Room</option><option>Shared Room</option><option>1 BHK</option><option>2 BHK</option><option>PG (with food)</option><option>Hostel Seat</option></select></div>
+        </div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Area / City</label><input type="text" id="flatcity" placeholder="e.g. Kankarbagh, Patna"></div>
+          <div><label>Rent (₹ / month)</label><input type="number" id="flatprice" placeholder="3500"></div>
+          <div><label>Contact number</label><input type="text" id="flatcontact" placeholder="9xxxxxxxxx"></div>
+        </div>
+        <div class="form-row mt-8">
+          <label>Details</label>
+          <textarea id="flatdesc" rows="2" placeholder="Furnishing, water/electricity, distance from college, girls/boys only…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="flatSubmitBtn">Post Room / Flat</button>
+      </div>
+      <div class="form-row mt-24"><input type="text" id="flatSearch" placeholder="🔍 Search by area, rent or type"></div>
+      <div id="flatList" class="mt-8"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: PART-TIME JOBS & TUITION ============ -->
+  <section class="section page-section" id="parttime">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Earn while you study</span>
+        <h2>💼 Part-Time Jobs & Tuition Finder</h2>
+        <p>Tuition slots, shop help, data entry, internships — post what you need or what you're offering.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:.95rem;">Post an opening or offer</h3>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Role / Subject</label><input type="text" id="ptjtitle" placeholder="e.g. Class 10 Maths tuition"></div>
+          <div><label>Type</label><select id="ptjtype"><option>Tuition (I teach)</option><option>Tuition needed</option><option>Part-time job</option><option>Internship</option><option>Freelance / Online</option></select></div>
+        </div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Location</label><input type="text" id="ptjcity" placeholder="e.g. Muzaffarpur / Online"></div>
+          <div><label>Pay (₹ / month)</label><input type="number" id="ptjprice" placeholder="2500"></div>
+          <div><label>Contact number</label><input type="text" id="ptjcontact" placeholder="9xxxxxxxxx"></div>
+        </div>
+        <div class="form-row mt-8">
+          <label>Details</label>
+          <textarea id="ptjdesc" rows="2" placeholder="Timings, days per week, requirements…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="ptjSubmitBtn">Post Opening</button>
+      </div>
+      <div class="form-row mt-24"><input type="text" id="ptjSearch" placeholder="🔍 Search jobs & tuitions"></div>
+      <div id="ptjList" class="mt-8"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: MESS MANAGEMENT ============ -->
+  <section class="section page-section" id="mess">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Daily food</span>
+        <h2>🍽️ Mess Management</h2>
+        <p>Find a mess or tiffin service near you, and track the meals you actually ate so you never overpay.</p>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:.95rem;">My meal tracker (stays on your device)</h3>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Date</label><input type="date" id="messDate"></div>
+          <div><label>Per-meal rate (₹)</label><input type="number" id="messRate" placeholder="60"></div>
+        </div>
+        <div class="flex gap-8 mt-8">
+          <button class="btn btn-ghost btn-sm mess-meal-btn" data-meal="breakfast">🌅 Breakfast</button>
+          <button class="btn btn-ghost btn-sm mess-meal-btn" data-meal="lunch">🍛 Lunch</button>
+          <button class="btn btn-ghost btn-sm mess-meal-btn" data-meal="dinner">🌙 Dinner</button>
+        </div>
+        <div id="messSummary" class="mt-16"></div>
+      </div>
+
+      <div class="card mt-24">
+        <h3 style="font-size:.95rem;">List a mess / tiffin service</h3>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Mess name</label><input type="text" id="messtitle" placeholder="e.g. Sharma Mess"></div>
+          <div><label>Food type</label><select id="messtype"><option>Veg</option><option>Non-veg</option><option>Both</option><option>Tiffin delivery</option></select></div>
+        </div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Area</label><input type="text" id="messcity" placeholder="e.g. Bhagalpur"></div>
+          <div><label>Monthly fee (₹)</label><input type="number" id="messprice" placeholder="2200"></div>
+          <div><label>Contact number</label><input type="text" id="messcontact" placeholder="9xxxxxxxxx"></div>
+        </div>
+        <div class="form-row mt-8">
+          <label>Menu / timings</label>
+          <textarea id="messdesc" rows="2" placeholder="Breakfast 8am, lunch 1pm, dinner 9pm. Roti-sabzi-dal-rice…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="messSubmitBtn">Add Mess / Tiffin</button>
+      </div>
+      <div class="form-row mt-24"><input type="text" id="messSearch" placeholder="🔍 Search messes & tiffin services"></div>
+      <div id="messList" class="mt-8"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: MAID & CATERING SERVICES ============ -->
+  <section class="section page-section" id="services">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Home help</span>
+        <h2>👨‍🍳 Maid & Catering Services</h2>
+        <p>Trusted cooks, maids, laundry and catering shared by students who've actually used them.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:.95rem;">Add a service provider</h3>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Name</label><input type="text" id="svctitle" placeholder="e.g. Sunita Didi"></div>
+          <div><label>Service</label><select id="svctype"><option>Maid / Cleaning</option><option>Cook</option><option>Catering (events)</option><option>Laundry</option><option>Water supply</option><option>Other</option></select></div>
+        </div>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Area</label><input type="text" id="svccity" placeholder="e.g. Darbhanga"></div>
+          <div><label>Charges (₹)</label><input type="number" id="svcprice" placeholder="1200"></div>
+          <div><label>Contact number</label><input type="text" id="svccontact" placeholder="9xxxxxxxxx"></div>
+        </div>
+        <div class="form-row mt-8">
+          <label>Work details / timings</label>
+          <textarea id="svcdesc" rows="2" placeholder="Comes 7am & 7pm, cooks for 4 people, honest and punctual…"></textarea>
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="svcSubmitBtn">Add Service Provider</button>
+      </div>
+      <div class="form-row mt-24"><input type="text" id="svcSearch" placeholder="🔍 Search maids, cooks & catering"></div>
+      <div id="svcList" class="mt-8"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: EXPENSE TRACKER ============ -->
+  <section class="section page-section" id="expenses">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Private to you</span>
+        <h2>💰 Expense & Financial Tracker</h2>
+        <p>Log every rupee — mess, rent, travel, books. Your money data never leaves this device.</p>
+      </div>
+      <div id="expSummary"></div>
+      <div class="card mt-16">
+        <h3 style="font-size:.95rem;">Add an expense</h3>
+        <div class="form-row cols-3 mt-8">
+          <div><label>Amount (₹)</label><input type="number" id="expAmount" placeholder="120"></div>
+          <div><label>Category</label><select id="expCat"></select></div>
+          <div><label>Date</label><input type="date" id="expDate"></div>
+        </div>
+        <div class="form-row mt-8">
+          <label>Note (optional)</label>
+          <input type="text" id="expNote" placeholder="e.g. Auto to college">
+        </div>
+        <button class="btn btn-primary btn-block mt-16" id="expAddBtn">Save Expense</button>
+      </div>
+      <div class="card mt-16">
+        <label>Monthly budget (₹)</label>
+        <input type="number" id="budgetMonthly" placeholder="6000">
+        <p class="muted mt-8" style="font-size:.72rem;">Set this once and the app warns you before you overspend.</p>
+      </div>
+      <h3 class="mt-24" style="font-size:1rem;">Recent expenses</h3>
+      <div id="expList" class="mt-8"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: BUDGET ANALYTICS ============ -->
+  <section class="section page-section" id="budget">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Know your money</span>
+        <h2>📊 Budget Analytics</h2>
+        <p>Category breakdown, 6-month trend and a month-end projection built from your tracked expenses.</p>
+      </div>
+      <div id="budgetAnalytics"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT LIFE: NEARBY ACCOMMODATION & PLACES ============ -->
+  <section class="section page-section" id="nearby">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Live map data</span>
+        <h2>📍 Nearby Accommodation & Essentials</h2>
+        <p>PGs, messes, ATMs, hospitals, grocery and transport around you — pulled live from OpenStreetMap.</p>
+      </div>
+      <div class="card">
+        <div class="form-row cols-3">
+          <div><label>Looking for</label><select id="nearbyType"></select></div>
+          <div><label>Within</label><select id="nearbyRadius"><option value="1000">1 km</option><option value="3000" selected>3 km</option><option value="5000">5 km</option><option value="10000">10 km</option></select></div>
+          <div><label>&nbsp;</label><button class="btn btn-primary btn-block" id="nearbyLocateBtn">📍 Use my location</button></div>
+        </div>
+        <div class="form-row cols-2 mt-8">
+          <div><label>Or type an area / city</label><input type="text" id="nearbyCity" placeholder="e.g. Kankarbagh Patna"></div>
+          <div><label>&nbsp;</label><button class="btn btn-ghost btn-block" id="nearbyCityBtn">Search this area</button></div>
+        </div>
+        <p id="nearbyStatus" class="mt-8" style="font-size:.78rem;"></p>
+      </div>
+      <div id="nearbyResults" class="mt-8"></div>
+    </div>
+  </section>
+
+
+
+  <!-- ============ POLYTECHNIC HOMEPAGE (fully separate page) ============ -->
+  <section class="section page-section" id="polytechnic">
+    <div class="hero" style="min-height:auto; padding:48px 0;">
+      <div class="container">
+        <span class="hero-eyebrow">● Student-contributed, live instantly</span>
+        <h1>📚 Resource Hub</h1>
+        <p class="subtitle">Notes, PYQs, syllabus, practicals, viva questions, mock tests, placement prep and more — contributed directly by students.</p>
+        <div class="hero-search mt-16">
+          <div class="search-bar">
+            <span>🔎</span>
+            <input type="text" id="polySearch" placeholder="Search notes, PYQs, subjects...">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container mt-24">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Bihar Polytechnic Hub Home</a>
+
+      <div class="grid grid-4 mt-16">
+        <a class="hub-card" data-page-link="quiz"><div class="card-icon">🧠</div><h3>Daily Quiz</h3><p>Today's 5 questions.</p><span class="hub-card-cta">Play →</span></a>
+        <button type="button" class="hub-card" id="polyAiDoubtBtn" style="text-align:left; border:1px solid var(--border); background:var(--surface); cursor:pointer;"><div class="card-icon">🤖</div><h3>AI Doubt Solver</h3><p>English, Hindi or Hinglish.</p><span class="hub-card-cta">Ask →</span></button>
+        <a class="hub-card" data-page-link="study-planner"><div class="card-icon">🗓️</div><h3>AI Study Planner</h3><p>Get a personalized plan.</p><span class="hub-card-cta">Plan →</span></a>
+        <a class="hub-card" data-page-link="placement-hub"><div class="card-icon">🎯</div><h3>Placement Corner</h3><p>Interview prep &amp; experiences.</p><span class="hub-card-cta">Prepare →</span></a>
+      </div>
+
+      <div class="card mt-24" style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+        <div id="polyStreakBox" class="quiz-stat" style="flex:1; min-width:140px;"></div>
+        <a href="#jobs" data-page-link="jobs" class="btn btn-ghost btn-sm">🏛️ Government Job Corner →</a>
+      </div>
+
+      <div class="section-head mt-24">
+        <span class="eyebrow">Browse resources</span>
+        <h2>Notes, PYQs &amp; more</h2>
+      </div>
+      <div class="form-row cols-2">
+        <div><label>Branch</label><select id="polyBranch"></select></div>
+        <div><label>Semester</label><select id="polySem"></select></div>
+      </div>
+      <div class="mt-16" id="polyTypeTabs"></div>
+      <div class="flex justify-between items-center mt-8">
+        <p class="muted" id="polyBackendNote" style="font-size:.8rem;">Uploaded directly by students — published instantly, no approval wait. Right now this is saved on your own device/browser only (not yet visible to other students).</p>
+        <button class="btn btn-primary btn-sm" id="polyUploadBtn">+ Upload</button>
+      </div>
+      <div id="polyResourceList" class="mt-16"></div>
+
+      <div class="grid grid-2 mt-24" style="gap:16px;">
+        <div class="card">
+          <h3 style="font-size:.95rem;">📈 Trending Notes</h3>
+          <div id="polyTrendingNotes" class="mt-8"></div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:.95rem;">🆕 Recent PYQs</h3>
+          <div id="polyRecentPyqs" class="mt-8"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center mt-24">
+        <h3 style="font-size:1rem;">📢 Latest Updates</h3>
+        <button class="btn btn-ghost btn-sm" id="polyPostUpdateBtn">+ Post Update (Admin)</button>
+      </div>
+      <div id="polyUpdatesList" class="mt-16"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT PROFILE ============ -->
+  <section class="section page-section" id="profile">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div id="profilePage"></div>
+    </div>
+  </section>
+
+  <!-- ============ GOVT JOBS ============ -->
+  <section class="section page-section" id="jobs">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Career</span>
+        <h2>Government Jobs</h2>
+        <p>Track major recruitment boards relevant to engineering graduates.</p>
+      </div>
+      <div class="grid grid-4" id="jobsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ EDU WEBSITES ============ -->
+  <section class="section page-section" id="edu" style="background:var(--surface-2)">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Official</span>
+        <h2>Important Educational Websites</h2>
+        <p>Quick access to national education portals.</p>
+      </div>
+      <div class="grid grid-4" id="eduGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ CONNECT ============ -->
+  <section class="section page-section" id="connect">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Community</span>
+        <h2>Connect With Us</h2>
+        <p>Follow Bihar Polytechnic Hub for updates, tips and announcements.</p>
+      </div>
+      <div class="grid grid-4" id="socialGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ STUDENT HELP ============ -->
+  <section class="section page-section" id="help" style="background:var(--surface-2)">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Guidance</span>
+        <h2>Student Help</h2>
+        <p>Practical guides for hostel life, scholarships, careers and interviews.</p>
+      </div>
+      <div class="grid grid-4" id="helpGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ AI TOOLS ============ -->
+  <section class="section page-section" id="tools">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Toolbox</span>
+        <h2>Free Student Tools</h2>
+        <p>Everyday utilities that run entirely in your browser.</p>
+      </div>
+      <div class="grid grid-4" id="toolsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ MINI GAMES ============ -->
+  <section class="section page-section" id="games" style="background:var(--surface-2)">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Break time</span>
+        <h2>Mind Refresh Games</h2>
+        <p>Take a short brain break between study sessions.</p>
+      </div>
+      <div class="grid grid-4" id="gamesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ BLOG ============ -->
+  <section class="section page-section" id="blog">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <div class="section-head">
+        <span class="eyebrow">Reads</span>
+        <h2>Blog</h2>
+        <p>Career, coding, exam tips and tech news — published by the Bihar Polytechnic Hub team.</p>
+      </div>
+      <div class="grid grid-3" id="blogGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ REVIEWS ============ -->
+  <section class="section page-section" id="reviews" style="background:var(--surface-2)">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+
+      <!-- Ad slot demo -->
+      <div class="ad-slot mt-8">Ad space — sample banner (hidden automatically for Premium users) <button class="btn btn-ghost btn-sm mt-8" id="premiumToggleBtn" style="display:block;margin:10px auto 0">Simulate Premium (demo)</button></div>
+
+      <div class="section-head mt-16">
+        <span class="eyebrow">Feedback</span>
+        <h2>Reviews & Suggestions</h2>
+        <p>Tell us what to fix or add next — it goes straight to the admin team.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr; max-width:520px;">
+        <form id="reviewForm" class="card">
+          <div class="field"><label>Name</label><input type="text" id="revName" placeholder="Your name (optional)"></div>
+          <div class="field"><label>Email</label><input type="email" id="revEmail" placeholder="you@example.com (optional)"></div>
+          <div class="field">
+            <label>Rating</label>
+            <div style="font-size:1.4rem; cursor:pointer;">
+              <span class="star" data-val="1">★</span><span class="star" data-val="2">★</span><span class="star" data-val="3">★</span><span class="star" data-val="4">★</span><span class="star" data-val="5">★</span>
+            </div>
+          </div>
+          <div class="field"><label>Feedback / Suggestion</label><textarea id="revFeedback" rows="4" placeholder="What should we add or improve?"></textarea></div>
+          <button class="btn btn-primary btn-block" type="submit">Submit Feedback</button>
+        </form>
+      </div>
+      <div class="grid grid-3 mt-16" id="reviewsList"></div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="page-section section" id="about">
+    <div class="container" style="max-width:720px;">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <span class="eyebrow">About</span>
+      <h2 class="mt-8">About Bihar Polytechnic Hub</h2>
+      <h3 class="mt-16">Mission</h3>
+      <p class="muted">To put every resource a Bihar Engineering University student needs — papers, results, notices, notes and tools — in one fast, free, ad-light place, with zero sign-up friction.</p>
+      <h3 class="mt-16">Vision</h3>
+      <p class="muted">A future where no polytechnic student is stuck searching ten different Telegram channels for one PDF.</p>
+      <h3 class="mt-16">Why GenZ Bihar Polytechnic Hub</h3>
+      <p class="muted">Built mobile-first, dark-mode by default, and designed the way students actually browse — quick cards, quick answers, no clutter.</p>
+      <h3 class="mt-16">Developer</h3>
+      <p class="muted">Independently built and maintained by a small student-led team.</p>
+      <h3 class="mt-16">Version</h3>
+      <p class="muted">v1.0.0</p>
+    </div>
+  </section>
+
+  <!-- ============ DONATE ============ -->
+  <section class="page-section section" id="donate">
+    <div class="container" style="max-width:520px;">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <span class="eyebrow">Support</span>
+      <h2 class="mt-8">Support Bihar Polytechnic Hub</h2>
+      <div class="card mt-16 text-center">
+        <div style="width:180px;height:180px;background:var(--surface-2);border-radius:14px;margin:0 auto;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:.8rem;">UPI QR placeholder</div>
+        <p class="mt-16"><b>UPI ID:</b> polytechnichub@upi</p>
+        <a class="btn btn-primary btn-block mt-8" href="upi://pay?pa=polytechnichub@upi&pn=Polytechnic%20Hub">Donate via UPI</a>
+        <p class="muted mt-16" style="font-size:.8rem">Every contribution helps keep servers running and content free for all polytechnic students. Thank you 💙</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PREMIUM ============ -->
+  <section class="page-section section" id="premium">
+    <div class="container">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <span class="eyebrow">Go further</span>
+      <h2 class="mt-8">Premium Membership</h2>
+      <p class="muted">Support the platform and unlock extras. (Payments not wired up in this build — informational only.)</p>
+      <div class="grid grid-3 mt-16">
+        <div class="card"><h3>Monthly</h3><p class="muted">Flexible, cancel anytime.</p></div>
+        <div class="card"><h3>Yearly</h3><p class="muted">Best value for the full academic year.</p></div>
+        <div class="card"><h3>Lifetime</h3><p class="muted">One-time, forever access.</p></div>
+      </div>
+      <div class="card mt-16">
+        <h3>Benefits</h3>
+        <div class="tags mt-8">
+          <span class="tag">No ads</span><span class="tag">Premium notes</span><span class="tag">Premium PYQs</span>
+          <span class="tag">Exclusive mock tests</span><span class="tag">Priority AI</span><span class="tag">Premium downloads</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRIVACY ============ -->
+  <section class="page-section section" id="privacy">
+    <div class="container" style="max-width:720px;">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <span class="eyebrow">Legal</span>
+      <h2 class="mt-8">Privacy Policy</h2>
+      <p class="muted mt-16">Bihar Polytechnic Hub does not require sign-up, login, or email verification. We do not operate user accounts.</p>
+      <p class="muted mt-16">Attendance records, timetables, CGPA history and AI chat history are stored only in your browser's local storage, on your device. They are never uploaded to any server operated by Bihar Polytechnic Hub.</p>
+      <p class="muted mt-16">Feedback submitted through the Reviews & Suggestions form (name/email optional) is stored locally on your device in this build; in a production deployment such feedback would be sent to the admin team for the sole purpose of improving the platform.</p>
+      <p class="muted mt-16">Links to third-party sites (SBTE, government portals, educational platforms) are governed by their own privacy policies.</p>
+    </div>
+  </section>
+
+  <!-- ============ DISCLAIMER ============ -->
+  <section class="page-section section" id="disclaimer">
+    <div class="container" style="max-width:720px;">
+      <a href="#home" data-page-link="home" class="back-home-link">← Back to Home</a>
+      <span class="eyebrow">Legal</span>
+      <h2 class="mt-8">Disclaimer</h2>
+      <p class="muted mt-16"><b>This platform is independent and is not officially affiliated with the State Board of Technical Education, Bihar (SBTE).</b></p>
+      <p class="muted mt-16">All trademarks, logos and official content referenced belong to their respective owners. Results, notices and other official information should always be verified on SBTE's own website.</p>
+      <h3 class="mt-16">Terms</h3>
+      <p class="muted mt-8">By using Bihar Polytechnic Hub you agree that it is provided "as is" without warranty, and that the developers are not liable for decisions made based on information found here.</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast"></div>
+
+<!-- ============ GENERIC PANEL / MODAL ============ -->
+<div class="panel-overlay" id="panelOverlay">
+  <div class="panel">
+    <div class="panel-head">
+      <h3 id="panelTitle">Title</h3>
+      <button class="close-x" id="panelCloseBtn">✕</button>
+    </div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<!-- ============ AI CHAT ============ -->
+<button class="ai-fab" id="aiFab" title="GenZ AI Tutor">🤖</button>
+<div class="ai-chat-window" id="aiChatWindow">
+  <div class="ai-chat-head">
+    <span class="dot" id="aiStatusDot"></span>
+    <div>
+      <div style="font-weight:700; font-size:.9rem;">GenZ AI Tutor</div>
+      <div class="muted" style="font-size:.7rem;">Explain • Notes • MCQs • Debug • Hinglish</div>
+    </div>
+    <button class="close-x" style="margin-left:auto" id="aiSettingsBtn" title="AI backend settings">⚙️</button>
+    <button class="close-x" id="aiClearBtn" title="Clear chat">🗑️</button>
+    <button class="close-x" id="aiCloseBtn">✕</button>
+  </div>
+  <div class="ai-quick">
+    <button data-prompt="Explain thermodynamics in simple terms">Explain a topic</button>
+    <button data-prompt="Generate 5 MCQs on data structures">Generate MCQs</button>
+    <button data-prompt="Debug this code: for(i=0;i<10;i++) print(i)">Debug code</button>
+    <button data-prompt="Give me a career roadmap for CSE branch">Roadmap</button>
+  </div>
+  <div class="ai-lang-toggle" id="aiLangToggle">
+    <button type="button" class="ai-lang-btn active" data-lang="">Auto</button>
+    <button type="button" class="ai-lang-btn" data-lang="en">English</button>
+    <button type="button" class="ai-lang-btn" data-lang="hi">हिंदी</button>
+  </div>
+  <div class="ai-chat-body" id="aiChatBody"></div>
+  <div class="ai-image-preview" id="aiImagePreview" style="display:none;">
+    <img id="aiImagePreviewImg" alt="Attached">
+    <button type="button" id="aiImageRemoveBtn" title="Remove image">✕</button>
+  </div>
+  <div class="ai-chat-input">
+    <button class="icon-btn" id="aiImageBtn" title="Upload a photo of your question">🖼️</button>
+    <input type="file" id="aiImageInput" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+    <button class="icon-btn" id="aiVoiceBtn" title="Voice input">🎙️</button>
+    <textarea id="aiInput" placeholder="Ask anything… (English ya Hinglish)"></textarea>
+    <button class="btn btn-primary btn-sm" id="aiSendBtn">Send</button>
+  </div>
+</div>
+
+<!-- ============ BOTTOM NAV (mobile) ============ -->
+<nav class="bottom-nav">
+  <a href="#home" data-page-link="home"><span>🏠</span>Home</a>
+  <a href="#polytechnic" data-page-link="polytechnic"><span>📚</span>Resources</a>
+  <a href="#tools" data-page-link="tools"><span>🧰</span>Tools</a>
+  <a href="#jobs" data-page-link="jobs"><span>🏛️</span>Jobs</a>
+  <a href="#help" data-page-link="help"><span>🆘</span>Help</a>
+</nav>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>Bihar Polytechnic Hub</h4>
+        <a href="#about" data-page-link="about">About</a>
+        <a href="#privacy" data-page-link="privacy">Privacy Policy</a>
+        <a href="#disclaimer" data-page-link="disclaimer">Disclaimer</a>
+        <a href="#disclaimer" data-page-link="disclaimer">Terms</a>
+      </div>
+      <div>
+        <h4>Get help</h4>
+        <a href="#reviews" data-page-link="reviews">Feedback</a>
+        <a href="mailto:hello@polytechnichub.example">Contact</a>
+        <a href="#donate" data-page-link="donate">Donate</a>
+        <a href="#premium" data-page-link="premium">Premium</a>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="#beu" data-page-link="beu">SBTE Section</a>
+        <a href="#polytechnic" data-page-link="polytechnic">Resources</a>
+        <a href="#jobs" data-page-link="jobs">Govt Jobs</a>
+        <a href="#games" data-page-link="games">Games</a>
+      </div>
+      <div>
+        <h4>Install</h4>
+        <button class="btn btn-primary btn-sm install-btn" style="display:none">📲 Install App</button>
+        <p class="muted mt-8" style="font-size:.78rem">Works offline for browsing after first visit.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="yearNow"></span> Bihar Polytechnic Hub — v1.0.0</span>
+      <span>Independent platform, not officially affiliated with SBTE. <a href="#" id="adminModeLink" style="opacity:.5; font-size:.75rem;">Admin</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Third-party libs used by the tools (loaded lazily; tools show a friendly message if offline) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.js"></script>
+<!-- Lovable Cloud shared backend (replaces Firebase). Any student's uploads,
+     ratings, and questions sync across all devices via Postgres + Realtime. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-shim.js"></script>
+<script src="./app.js"></script>
+<script src="./student-life.js"></script>
+
+</body>
+</html>
